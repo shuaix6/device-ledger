@@ -84,6 +84,10 @@ def ask_json(question, timeout=30):
     text = call_llm(msgs, json_mode=True, timeout=timeout)
     if text is None:
         return {"error": "请求失败，具体原因看上面的提示"}
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        text = text[start:end + 1]
     try:
         return json.loads(text)
     except ValueError:
