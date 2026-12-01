@@ -1,16 +1,22 @@
+import json
 import os
 
+os.makedirs("片", exist_ok=True)
 files = os.listdir("文本")
 
-for size in (200, 500, 1000):
-    total = 0
+out = os.path.join("片", "500.jsonl")
+count = 0
+
+with open(out, "w", encoding="utf-8") as f:
     for name in files:
         if name.endswith(".txt"):
             text = open(os.path.join("文本", name), encoding="utf-8").read()
             text = text.replace("\n", "")
-            pieces = []
-            for i in range(0, len(text),size):
-                pieces.append(text[i:i + size])
-            total = total + len(pieces)
+            k = 0
+            for i in range(0, len(text), 500):
+                row = {"file": name, "idx": k, "text": text[i:i + 500]}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                k = k + 1
+            count = count + k
 
-    print(size, "字组：合计", total, "片")
+print("合计:", count, "片 →", out)
