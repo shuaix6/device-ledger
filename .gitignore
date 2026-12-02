@@ -34,3 +34,6 @@ _practice/
 
 # 切片产物（jsonl，每组几 MB，随时可由 chunk.py 重建）
 片/
+
+#其他
+对象速查卡.html
