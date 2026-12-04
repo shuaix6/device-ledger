@@ -206,6 +206,17 @@
 
 ---
 
+## 【病历卡 22】拼写错误 · 报错行号不是真凶所在行
+
+· 最小复现：`"encoding_format": "folat"`（正确是 `float`），配 `v = r.json()["data"][0]["embedding"]`
+· 报错原文：先 `状态码: 400`，然后 `KeyError: 'data'`，且 traceback 指向取 `["data"]` 那一行
+· 中文意思：`KeyError: 'data'` 说的是「这个响应里没有 `data` 这个键」，**不是在说你哪行写错了**——400 的响应体是 `{"error":{...}}`，本来就没有 `data`
+· 修法：`folat` → `float`。但真正该学的是：**接口第一次跑，先 `print(r.json())` 看全貌**。服务器当时的原话是 `'encoding_format' only support with [float, base64]`，它自己就指出了是哪个字段
+· 我为什么会犯：`float` 打成 `folat`，**相邻字母顺序颠倒**——和昨晚 `page.extarct_text()`（应为 `extract`）是同一个手部动作。这类错的共同点是：**它是字符串值，语法完全合法，Pylance 抓不到**，只能等服务器拒绝
+· 关键教训：**报错位置是「后果」，不是「原因」**。盯着 `KeyError` 那一行改，永远改不对；要先看状态码，再看 `error.message`
+
+---
+
 ## 附 · KeyboardInterrupt（不是错误，是"叫停"）
 
 · 场景：死循环刷屏不停时，按 `Ctrl + C`
